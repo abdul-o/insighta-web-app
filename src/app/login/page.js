@@ -48,6 +48,14 @@ export default function LoginPage() {
         placeholder="Enter username"
       />
       <button onClick={handleLogin}>Login</button>
+
+      <button
+  onClick={() => {
+    window.location.href = "http://localhost:5000/auth/github";
+  }}
+>
+  Login with GitHub
+</button>
     </div>
   );
 }
