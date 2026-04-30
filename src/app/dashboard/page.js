@@ -6,7 +6,7 @@ export default function Dashboard() {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/profiles", {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profiles`, {
       credentials: "include",
       headers: {
         "X-API-Version": "1"

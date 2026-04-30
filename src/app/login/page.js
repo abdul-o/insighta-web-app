@@ -7,37 +7,73 @@ export default function LoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState("");
 
-  const handleLogin = async () => {
-    try {
-      // ✅ STEP 1: Get CSRF token FIRST
-      const csrfRes = await fetch("http://localhost:5000/csrf-token", {
-        credentials: "include"
-      });
+//   const handleLogin = async () => {
+//     try {
+//       // ✅ STEP 1: Get CSRF token FIRST
+//       const csrfRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/csrf-token`, {
+//         credentials: "include"
+//       });
 
-      const data = await csrfRes.json();
-      const csrfToken = data.csrfToken;
+//       const data = await csrfRes.json();
+//       const csrfToken = data.csrfToken;
 
-      // ✅ STEP 2: Use it AFTER it exists
-      const res = await fetch("http://localhost:5000/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": csrfToken
-        },
-        credentials: "include",
-        body: JSON.stringify({ username })
-      });
+//       // ✅ STEP 2: Use it AFTER it exists
+//       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//           "X-CSRF-Token": csrfToken
+//         },
+//         credentials: "include",
+//         body: JSON.stringify({ username })
+//       });
 
-      const result = await res.json();
-      if (result.status === "success") {
-  router.push("/dashboard");
-}
+//       const result = await res.json();
+//       if (result.status === "success") {
+//   router.push("/dashboard");
+// }
 
 
-    } catch (error) {
-      console.log("Login error:", error);
+//     } catch (error) {
+//       console.log("Login error:", error);
+//     }
+//   };
+
+const handleLogin = async () => {
+  try {
+    // 1. Get CSRF token
+    const csrfRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/csrf-token`, {
+      credentials: "include"
+    });
+
+    const { csrfToken } = await csrfRes.json();
+
+    // 2. Send login request
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfToken
+      },
+      credentials: "include",
+      body: JSON.stringify({ username })
+    });
+
+    const result = await res.json();
+
+    console.log("LOGIN RESPONSE:", result); // 🔥 IMPORTANT
+
+    // 3. Check success
+    if (res.ok && result.status === "success") {
+      router.push("/dashboard");
+    } else {
+      alert(result.message || "Login failed");
     }
-  };
+
+  } catch (error) {
+    console.log("Login error:", error);
+  }
+};
 
   return (
     <div>
@@ -51,7 +87,8 @@ export default function LoginPage() {
 
       <button
   onClick={() => {
-    window.location.href = "http://localhost:5000/auth/github";
+
+    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/github`;
   }}
 >
   Login with GitHub
@@ -59,3 +96,7 @@ export default function LoginPage() {
     </div>
   );
 }
+
+
+
+
